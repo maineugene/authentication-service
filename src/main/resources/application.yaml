@@ -8,13 +8,15 @@ spring:
     enabled: true
   jpa:
     hibernate:
-      ddl-auto: update
-    show-sql: true
+      ddl-auto: validate
+
+server:
+  port: ${SERVER_PORT:8081}
 
 jwt:
   secret: ${JWT_SECRET:3752957578123456789012345678901234567890123456789012345678901234}
   access-expiration: ${JWT_ACCESS_EXPIRATION:3600000}
-  refresh-token-expiration: ${JWT_REFRESH_EXPIRATION:604800000}
+  refresh-expiration: ${JWT_REFRESH_EXPIRATION:604800000}
 
 ---
 spring:

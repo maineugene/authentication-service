@@ -2,6 +2,7 @@ package com.innowise.authservice.controller;
 
 import com.innowise.authservice.dto.LoginRequest;
 import com.innowise.authservice.dto.RefreshTokenRequest;
+import com.innowise.authservice.dto.RegisterCredentialsRequest;
 import com.innowise.authservice.dto.SaveCredentialsRequest;
 import com.innowise.authservice.dto.TokenResponse;
 import com.innowise.authservice.dto.ValidateTokenRequest;
@@ -92,6 +93,12 @@ public class AuthController {
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> saveCredentials(@Valid @RequestBody SaveCredentialsRequest request) {
         authService.saveCredentials(request);
+        return ResponseEntity.status(HttpStatus.CREATED).build();
+    }
+
+    @PostMapping("/internal/credentials")
+    public ResponseEntity<Void> registerCredentials(@Valid @RequestBody RegisterCredentialsRequest request) {
+        authService.registerCredentials(request);
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 

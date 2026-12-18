@@ -66,4 +66,6 @@ public interface JwtService {
      * Checks if the token is a refresh token (has "type": "refresh" claim)
      */
     boolean isRefreshToken(String token);
+
+    boolean isAccessToken(String token);
 }

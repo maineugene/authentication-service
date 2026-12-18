@@ -1,7 +1,9 @@
 package com.innowise.authservice.service;
 
+import com.innowise.authservice.config.JwtProperties;
 import com.innowise.authservice.dto.LoginRequest;
 import com.innowise.authservice.dto.RefreshTokenRequest;
+import com.innowise.authservice.dto.RegisterCredentialsRequest;
 import com.innowise.authservice.dto.SaveCredentialsRequest;
 import com.innowise.authservice.dto.TokenResponse;
 import com.innowise.authservice.dto.ValidateTokenRequest;
@@ -21,7 +23,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.LocalDateTime;
 import java.util.Optional;
@@ -29,6 +30,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -47,12 +49,15 @@ class AuthServiceImplTest {
     @Mock
     private PasswordEncoder passwordEncoder;
 
+    @Mock
+    private JwtProperties jwtProperties;
+
     @InjectMocks
     private AuthServiceImpl authService;
 
     @BeforeEach
     void setUp() {
-        ReflectionTestUtils.setField(authService, "refreshTokenExpiration", 604800000L);
+        lenient().when(jwtProperties.getRefreshExpiration()).thenReturn(604800000L);
     }
 
     @Test
@@ -64,9 +69,26 @@ class AuthServiceImplTest {
         request.setRole(Role.USER);
 
         when(userCredentialRepository.existsByLogin("john")).thenReturn(false);
+        when(userCredentialRepository.findByUserId(1L)).thenReturn(Optional.empty());
         when(passwordEncoder.encode("password")).thenReturn("hashed");
 
         authService.saveCredentials(request);
+
+        verify(userCredentialRepository).save(any(UserCredential.class));
+    }
+
+    @Test
+    void registerCredentials_withNewLogin_shouldSaveUserRole() {
+        RegisterCredentialsRequest request = new RegisterCredentialsRequest();
+        request.setUserId(1L);
+        request.setLogin("john");
+        request.setPassword("password");
+
+        when(userCredentialRepository.existsByLogin("john")).thenReturn(false);
+        when(userCredentialRepository.findByUserId(1L)).thenReturn(Optional.empty());
+        when(passwordEncoder.encode("password")).thenReturn("hashed");
+
+        authService.registerCredentials(request);
 
         verify(userCredentialRepository).save(any(UserCredential.class));
     }
@@ -187,6 +209,7 @@ class AuthServiceImplTest {
 
         when(refreshTokenRepository.findByToken("valid-refresh")).thenReturn(Optional.of(stored));
         when(jwtService.validateToken("valid-refresh")).thenReturn(true);
+        when(jwtService.isRefreshToken("valid-refresh")).thenReturn(true);
         when(userCredentialRepository.findByUserId(1L)).thenReturn(Optional.of(credential));
         when(jwtService.generateAccessToken(1L, Role.USER)).thenReturn("new-access");
         when(jwtService.generateRefreshToken(1L)).thenReturn("new-refresh");

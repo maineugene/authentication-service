@@ -1,7 +1,7 @@
 package com.innowise.authservice.filter;
 
 import com.innowise.authservice.model.Role;
-import com.innowise.authservice.service.impl.JwtServiceImpl;
+import com.innowise.authservice.service.JwtService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -21,7 +21,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
-    private final JwtServiceImpl jwtService;
+    private final JwtService jwtService;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
@@ -29,7 +29,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                                     FilterChain filterChain) throws ServletException, IOException {
         String token = extractToken(request);
 
-        if (StringUtils.hasText(token) && jwtService.validateToken(token)) {
+        if (StringUtils.hasText(token) && jwtService.validateToken(token) && jwtService.isAccessToken(token)) {
             Long userId = jwtService.extractUserId(token);
             Role role = jwtService.extractRole(token);
 

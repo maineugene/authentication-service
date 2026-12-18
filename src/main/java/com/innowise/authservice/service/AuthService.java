@@ -2,6 +2,7 @@ package com.innowise.authservice.service;
 
 import com.innowise.authservice.dto.LoginRequest;
 import com.innowise.authservice.dto.RefreshTokenRequest;
+import com.innowise.authservice.dto.RegisterCredentialsRequest;
 import com.innowise.authservice.dto.SaveCredentialsRequest;
 import com.innowise.authservice.dto.TokenResponse;
 import com.innowise.authservice.dto.ValidateTokenRequest;
@@ -31,6 +32,8 @@ public interface AuthService {
      * @see SaveCredentialsRequest
      */
     void saveCredentials(SaveCredentialsRequest request);
+
+    void registerCredentials(RegisterCredentialsRequest request);
 
     /**
      * Authenticates a user and returns a token pair.
