@@ -2,6 +2,7 @@ package com.innowise.authservice.controller;
 
 import com.innowise.authservice.dto.LoginRequest;
 import com.innowise.authservice.dto.RefreshTokenRequest;
+import com.innowise.authservice.dto.RegisterCredentialsRequest;
 import com.innowise.authservice.dto.SaveCredentialsRequest;
 import com.innowise.authservice.dto.TokenResponse;
 import com.innowise.authservice.dto.ValidateTokenRequest;
@@ -52,7 +53,7 @@ class AuthControllerTest {
         SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
             http.csrf(AbstractHttpConfigurer::disable)
                     .authorizeHttpRequests(auth -> auth
-                            .requestMatchers("/api/auth/token", "/api/auth/validate", "/api/auth/refresh").permitAll()
+                            .requestMatchers("/api/auth/token", "/api/auth/validate", "/api/auth/refresh", "/api/auth/internal/credentials").permitAll()
                             .requestMatchers("/api/auth/credentials").hasRole("ADMIN")
                             .anyRequest().authenticated()
                     );
@@ -158,5 +159,20 @@ class AuthControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void registerCredentials_shouldReturn201() throws Exception {
+        RegisterCredentialsRequest request = new RegisterCredentialsRequest();
+        request.setUserId(1L);
+        request.setLogin("john");
+        request.setPassword("password");
+
+        doNothing().when(authService).registerCredentials(any());
+
+        mockMvc.perform(post("/api/auth/internal/credentials")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isCreated());
     }
 }

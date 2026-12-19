@@ -26,7 +26,7 @@ public class JwtServiceImpl implements JwtService {
                 .subject(userId.toString())
                 .claim("role", role.name())
                 .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + jwtProperties.getAccessTokenExpiration()))
+                .expiration(new Date(System.currentTimeMillis() + jwtProperties.getAccessExpiration()))
                 .signWith(getSigningKey())
                 .compact();
     }
@@ -37,7 +37,7 @@ public class JwtServiceImpl implements JwtService {
                 .subject(userId.toString())
                 .claim("type", "refresh")
                 .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + jwtProperties.getRefreshTokenExpiration()))
+                .expiration(new Date(System.currentTimeMillis() + jwtProperties.getRefreshExpiration()))
                 .signWith(getSigningKey())
                 .compact();
     }
@@ -86,6 +86,16 @@ public class JwtServiceImpl implements JwtService {
         try {
             Claims claims = parseClaims(token);
             return "refresh".equals(claims.get("type", String.class));
+        } catch (JwtException e) {
+            return false;
+        }
+    }
+
+    @Override
+    public boolean isAccessToken(String token) {
+        try {
+            Claims claims = parseClaims(token);
+            return claims.get("role", String.class) != null;
         } catch (JwtException e) {
             return false;
         }

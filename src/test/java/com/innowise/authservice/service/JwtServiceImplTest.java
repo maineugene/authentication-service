@@ -33,19 +33,19 @@ class JwtServiceImplTest {
 
     @Test
     void generateAccessToken_shouldContainUserIdAndRole() {
-        when(jwtProperties.getSecret()).thenReturn(SECRET);
-        when(jwtProperties.getAccessTokenExpiration()).thenReturn(ACCESS_EXPIRATION);
+        when(jwtProperties.getAccessExpiration()).thenReturn(ACCESS_EXPIRATION);
 
         String token = jwtService.generateAccessToken(1L, Role.USER);
 
         assertThat(token).isNotBlank();
         assertThat(jwtService.extractUserId(token)).isEqualTo(1L);
         assertThat(jwtService.extractRole(token)).isEqualTo(Role.USER);
+        assertThat(jwtService.isAccessToken(token)).isTrue();
     }
 
     @Test
     void generateAccessToken_adminRole_shouldContainAdminRole() {
-        when(jwtProperties.getAccessTokenExpiration()).thenReturn(ACCESS_EXPIRATION);
+        when(jwtProperties.getAccessExpiration()).thenReturn(ACCESS_EXPIRATION);
         String token = jwtService.generateAccessToken(2L, Role.ADMIN);
 
         assertThat(jwtService.extractRole(token)).isEqualTo(Role.ADMIN);
@@ -53,17 +53,19 @@ class JwtServiceImplTest {
 
     @Test
     void generateRefreshToken_shouldBeValid() {
-        when(jwtProperties.getRefreshTokenExpiration()).thenReturn(REFRESH_EXPIRATION);
+        when(jwtProperties.getRefreshExpiration()).thenReturn(REFRESH_EXPIRATION);
         String token = jwtService.generateRefreshToken(1L);
 
         assertThat(token).isNotBlank();
         assertThat(jwtService.validateToken(token)).isTrue();
         assertThat(jwtService.extractUserId(token)).isEqualTo(1L);
+        assertThat(jwtService.isRefreshToken(token)).isTrue();
+        assertThat(jwtService.isAccessToken(token)).isFalse();
     }
 
     @Test
     void validateToken_withValidToken_shouldReturnTrue() {
-        when(jwtProperties.getAccessTokenExpiration()).thenReturn(ACCESS_EXPIRATION);
+        when(jwtProperties.getAccessExpiration()).thenReturn(ACCESS_EXPIRATION);
         String token = jwtService.generateAccessToken(1L, Role.USER);
 
         assertThat(jwtService.validateToken(token)).isTrue();
@@ -76,7 +78,7 @@ class JwtServiceImplTest {
 
     @Test
     void validateToken_withTamperedToken_shouldReturnFalse() {
-        when(jwtProperties.getAccessTokenExpiration()).thenReturn(ACCESS_EXPIRATION);
+        when(jwtProperties.getAccessExpiration()).thenReturn(ACCESS_EXPIRATION);
         String token = jwtService.generateAccessToken(1L, Role.USER);
         String tampered = token.substring(0, token.length() - 5) + "XXXXX";
 
